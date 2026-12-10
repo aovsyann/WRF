@@ -2170,6 +2170,60 @@ CC_TOOLS        =      $(SCC)
 
 
 ###########################################################
+#ARCH    Linux x86_64, Intel oneAPI compiler with icx, Xeon AVX-512 optimized #serial smpar dmpar dm+sm
+# Optimized ifx/icx build for Intel Xeon processors with AVX-512 (Skylake-SP and later:
+# Cascade Lake, Ice Lake-SP, Sapphire Rapids, Emerald Rapids, Granite Rapids, ...).
+#   -xCORE-AVX512   AVX-512 code path plus the Intel advanced loop optimizer (HIR); runs on any
+#                   Intel CPU with AVX-512, the binary stops at startup on other CPUs
+#                   (use the generic oneAPI stanza above for those)
+#   -fp-model fast  allows reassociation/SVML vector math (-fp-model precise blocks most vectorization)
+#   -flto           link time optimization with lld (inlining across WRF modules); -fuse-ld=lld is
+#                   also in the compile flags so that the CMake build links every program with lld
+# To tune for one specific Xeon generation, -xCORE-AVX512 can be replaced by e.g. -xSAPPHIRERAPIDS
+# or -xGRANITERAPIDS, or by -xHost when building on the target machine.
+DESCRIPTION     =       INTEL ($SFC/$SCC) : oneAPI LLVM Xeon AVX-512
+DMPARALLEL      =       # 1
+OMPCPP          =       # -D_OPENMP
+OMP             =       # -qopenmp -fpp -auto
+OMPCC           =       # -qopenmp
+SFC             =       ifx
+SCC             =       icx
+CCOMP           =       icx
+DM_FC           =       mpif90 -f90=$(SFC)
+DM_CC           =       mpicc -cc=$(SCC)
+FC              =       CONFIGURE_FC
+CC              =       CONFIGURE_CC
+LD              =       $(FC)
+RWORDSIZE       =       CONFIGURE_RWORDSIZE
+PROMOTION       =       -real-size `expr 8 \* $(RWORDSIZE)` -i4
+ARCH_LOCAL      =       -DNONSTANDARD_SYSTEM_FUNC  CONFIGURE_D_CTSM
+CFLAGS_LOCAL    =       -w -O3 -xCORE-AVX512 -flto -fuse-ld=lld
+LDFLAGS_LOCAL   =       -flto -fuse-ld=lld
+CPLUSPLUSLIB    =
+ESMF_LDFLAG     =       $(CPLUSPLUSLIB)
+FCOPTIM         =       -O3
+FCREDUCEDOPT	=       $(FCOPTIM)
+FCNOOPT		=       -O0 -fno-inline
+FCDEBUG         =       # -g $(FCNOOPT) -traceback # -fpe0 -check noarg_temp_created,bounds,format,output_conversion,pointers,uninit -ftrapuv -unroll0 -u
+FORMAT_FIXED    =       -FI
+FORMAT_FREE     =       -FR
+FCSUFFIX        =
+BYTESWAPIO      =       -convert big_endian
+RECORDLENGTH    =       -assume byterecl
+FCBASEOPTS_NO_G =       -w -xCORE-AVX512 -fp-model fast -no-prec-div -ftz -align array64byte -fno-alias -flto -fuse-ld=lld $(FORMAT_FREE) $(BYTESWAPIO)
+FCBASEOPTS      =       $(FCBASEOPTS_NO_G) $(FCDEBUG)
+MODULE_SRCH_FLAG =
+TRADFLAG        =      CONFIGURE_TRADFLAG
+CPP             =      /lib/cpp CONFIGURE_CPPFLAGS
+AR              =      ar
+ARFLAGS         =      ru
+M4              =      m4
+RANLIB          =      ranlib
+RLFLAGS		=
+CC_TOOLS        =      $(SCC)
+
+
+###########################################################
 #ARCH    Linux aarch64, armclang compiler OpenMPI # serial smpar dmpar dm+sm
 #
 DESCRIPTION     =      armclang ($SFC/$SCC): Aarch64
